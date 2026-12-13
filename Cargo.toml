@@ -1,0 +1,44 @@
+[workspace]
+
+[package]
+name = "kawauso-sdk"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Official Rust SDK for the Kawauso non-custodial privacy payment and routing API."
+repository = "https://github.com/kawausosdk/kawauso-rust"
+documentation = "https://kawauso.app/docs/sdk/rust/"
+
+[dependencies]
+blake3 = "1.8"
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+getrandom = { version = "0.3", features = ["std"] }
+hex = "0.4"
+hmac = "0.12"
+ml-dsa = "0.1"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "socks"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+await_holding_lock = "deny"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
