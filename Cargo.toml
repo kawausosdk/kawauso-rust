@@ -4,6 +4,7 @@
 name = "kawauso-sdk"
 version = "0.2.0"
 edition = "2024"
+rust-version = "1.86"
 license = "MIT"
 description = "Official Rust SDK for the Kawauso non-custodial privacy payment and routing API."
 repository = "https://github.com/kawausosdk/kawauso-rust"
