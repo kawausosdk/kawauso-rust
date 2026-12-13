@@ -3,6 +3,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::checkout_b64u::{decode_base64url, encode_base64url};
+use crate::checkout_theme::apply_checkout_theme;
 use crate::checkout_types::{
     CheckoutFragmentPayload, CheckoutLink, CreateCheckoutLinkRequest,
     DEFAULT_CHECKOUT_EXPIRES_IN_SECS,
@@ -68,7 +69,7 @@ pub fn create_checkout_link(req: &CreateCheckoutLinkRequest) -> Result<CheckoutL
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs())
     });
-    let fragment = CheckoutFragmentPayload {
+    let mut fragment = CheckoutFragmentPayload {
         destination: destination.to_owned(),
         amount: amount.to_owned(),
         settlement_rail: settlement_rail.to_owned(),
@@ -78,7 +79,20 @@ pub fn create_checkout_link(req: &CreateCheckoutLinkRequest) -> Result<CheckoutL
         merchant_sig_hybrid: req.merchant_sig_hybrid.clone().unwrap_or_default(),
         mode: mode.to_owned(),
         expires_at_unix: now.saturating_add(expires_in),
+        title: None,
+        brand: None,
+        accent: None,
+        bg_mode: None,
+        bg_color: None,
+        bg_url: None,
+        border_color: None,
+        avatar_url: None,
+        success_title: None,
+        success_subtitle: None,
     };
+    if let Some(theme) = req.theme.as_ref() {
+        apply_checkout_theme(&mut fragment, theme)?;
+    }
     let encoded = encode_base64url(&serde_json::to_vec(&fragment)?);
     let prefix = match req
         .base_url

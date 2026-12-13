@@ -15,7 +15,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
 use kawauso_sdk::{
-    ClientError, CreateCheckoutLinkRequest, CreatePaymentRequest, DEFAULT_API_URL,
+    CheckoutTheme, ClientError, CreateCheckoutLinkRequest, CreatePaymentRequest, DEFAULT_API_URL,
     KAWAUSO_NETWORK_REALM, KawausoClient, MAX_WEBHOOK_BODY_BYTES, PaymentWebhookEvent,
     WaitForPaymentOptions, WebhookError, attestation_signing_digest_for_realm,
     create_checkout_link, decode_checkout_fragment, format_signature_header, sign_webhook,
@@ -375,6 +375,44 @@ fn create_checkout_link_maps_coins_expiry_and_roundtrips_fragment()
     assert_eq!(usdc.fragment.settlement_rail, "private_usdc");
     assert_eq!(usdc.fragment.merchant_pubkey_hybrid, "pk_hybrid");
     assert_eq!(usdc.fragment.merchant_sig_hybrid, "sig_hybrid");
+
+    let themed = create_checkout_link(
+        &CreateCheckoutLinkRequest::new("8RustThemedXmr", "42.00", "XMR")
+            .with_base_url("https://kawauso.app")
+            .with_now_unix(now)
+            .with_theme(
+                CheckoutTheme::default()
+                    .with_title("Acme VPN Pro")
+                    .with_brand("Acme Privacy")
+                    .with_accent("#38a5ff")
+                    .with_bg_mode("solid")
+                    .with_bg_color("#0f172a")
+                    .with_bg_url("https://cdn.acme.example/bg.webp")
+                    .with_border_color("#2b5680")
+                    .with_avatar_url("https://cdn.acme.example/logo.png")
+                    .with_success_title("License Activated")
+                    .with_success_subtitle("Your key is ready."),
+            ),
+    )?;
+    let decoded = decode_checkout_fragment(&themed.url)?;
+    assert_eq!(decoded, themed.fragment);
+    let raw_json = serde_json::to_value(&decoded)?;
+    assert_eq!(raw_json.get("t").and_then(|v| v.as_str()), Some("Acme VPN Pro"));
+    assert_eq!(raw_json.get("bn").and_then(|v| v.as_str()), Some("Acme Privacy"));
+    assert_eq!(raw_json.get("ac").and_then(|v| v.as_str()), Some("#38a5ff"));
+    assert_eq!(raw_json.get("bgMode").and_then(|v| v.as_str()), Some("solid"));
+    assert_eq!(raw_json.get("bgColor").and_then(|v| v.as_str()), Some("#0f172a"));
+    assert_eq!(raw_json.get("bg").and_then(|v| v.as_str()), Some("https://cdn.acme.example/bg.webp"));
+    assert_eq!(raw_json.get("borderColor").and_then(|v| v.as_str()), Some("#2b5680"));
+    assert_eq!(raw_json.get("av").and_then(|v| v.as_str()), Some("https://cdn.acme.example/logo.png"));
+    assert_eq!(raw_json.get("okTitle").and_then(|v| v.as_str()), Some("License Activated"));
+    assert_eq!(raw_json.get("okSub").and_then(|v| v.as_str()), Some("Your key is ready."));
+
+    let bad_mode = create_checkout_link(
+        &CreateCheckoutLinkRequest::new("8RustThemedXmr", "1", "XMR")
+            .with_theme(CheckoutTheme::default().with_bg_mode("invalid")),
+    );
+    assert!(matches!(bad_mode, Err(ClientError::InvalidPayment(_))));
     Ok(())
 }
 

@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::checkout_theme::CheckoutTheme;
+
 /// Default checkout invoice expiry window (30 minutes).
 pub const DEFAULT_CHECKOUT_EXPIRES_IN_SECS: u64 = 1800;
 
@@ -17,6 +19,26 @@ pub struct CheckoutFragmentPayload {
     pub merchant_sig_hybrid: String,
     pub mode: String,
     pub expires_at_unix: u64,
+    #[serde(rename = "t", skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(rename = "bn", skip_serializing_if = "Option::is_none")]
+    pub brand: Option<String>,
+    #[serde(rename = "ac", skip_serializing_if = "Option::is_none")]
+    pub accent: Option<String>,
+    #[serde(rename = "bgMode", skip_serializing_if = "Option::is_none")]
+    pub bg_mode: Option<String>,
+    #[serde(rename = "bgColor", skip_serializing_if = "Option::is_none")]
+    pub bg_color: Option<String>,
+    #[serde(rename = "bg", skip_serializing_if = "Option::is_none")]
+    pub bg_url: Option<String>,
+    #[serde(rename = "borderColor", skip_serializing_if = "Option::is_none")]
+    pub border_color: Option<String>,
+    #[serde(rename = "av", skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
+    #[serde(rename = "okTitle", skip_serializing_if = "Option::is_none")]
+    pub success_title: Option<String>,
+    #[serde(rename = "okSub", skip_serializing_if = "Option::is_none")]
+    pub success_subtitle: Option<String>,
 }
 
 /// Request options for [`crate::create_checkout_link`].
@@ -33,6 +55,7 @@ pub struct CreateCheckoutLinkRequest {
     pub merchant_pubkey_hybrid: Option<String>,
     pub merchant_sig_hybrid: Option<String>,
     pub now_unix: Option<u64>,
+    pub theme: Option<CheckoutTheme>,
 }
 
 impl CreateCheckoutLinkRequest {
@@ -81,6 +104,11 @@ impl CreateCheckoutLinkRequest {
 
     pub fn with_now_unix(mut self, now_unix: u64) -> Self {
         self.now_unix = Some(now_unix);
+        self
+    }
+
+    pub fn with_theme(mut self, theme: CheckoutTheme) -> Self {
+        self.theme = Some(theme);
         self
     }
 }

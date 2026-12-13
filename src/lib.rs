@@ -4,6 +4,7 @@ pub mod attestation_crypto;
 mod auth_types;
 mod checkout;
 mod checkout_b64u;
+mod checkout_theme;
 mod checkout_types;
 mod client;
 mod client_config;
@@ -32,6 +33,7 @@ pub use attestation_crypto::{
     realm_domain_tag, verify_hybrid_attestation_signature,
 };
 pub use checkout::{create_checkout_link, decode_checkout_fragment};
+pub use checkout_theme::CheckoutTheme;
 pub use checkout_types::{
     CheckoutFragmentPayload, CheckoutLink, CreateCheckoutLinkRequest,
     DEFAULT_CHECKOUT_EXPIRES_IN_SECS,
