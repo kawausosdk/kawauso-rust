@@ -12,7 +12,7 @@ documentation = "https://kawauso.app/docs/sdk/rust/"
 [dependencies]
 blake3 = "1.8"
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
-getrandom = { version = "0.3", features = ["std"] }
+getrandom = { version = "0.4", features = ["std"] }
 hex = "0.4"
 hmac = "0.12"
 ml-dsa = "0.1"
