@@ -6,6 +6,7 @@ use crate::checkout_types::CheckoutFragmentPayload;
 use crate::pow::ClientError;
 
 /// Universal checkout page visual theme serialized into `/pay#<b64u>` fragments.
+#[must_use]
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct CheckoutTheme {
     #[serde(skip_serializing_if = "Option::is_none")]
